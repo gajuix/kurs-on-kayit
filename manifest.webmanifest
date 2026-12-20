@@ -1,0 +1,9 @@
+{
+  "name": "Ön Kayıt Paneli",
+  "short_name": "Ön Kayıt",
+  "start_url": "panel.html",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1e3a5f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
