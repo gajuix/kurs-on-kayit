@@ -220,6 +220,45 @@ function dersGorunum() {
   }));
 }
 
+function fotoKucult(dosya, maks, kalite) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    const url = URL.createObjectURL(dosya);
+    img.onload = () => {
+      const o = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * o);
+      c.height = Math.round(img.naturalHeight * o);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', kalite));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('Bu fotoğraf açılamadı. JPG ya da PNG deneyin.')); };
+    img.src = url;
+  });
+}
+
+// Fotoğraf seçme alanı: kutu, başlangıç değeri, düğme yazısı, en büyük kenar (px). Seçileni get() verir.
+function fotoAlani(kutu, ilk, yazi, maks) {
+  let foto = ilk || '';
+  const ciz = () => {
+    kutu.innerHTML = foto
+      ? `<div class="foto-on"><img src="${esc(foto)}" alt=""><div><label class="btn kucuk-btn">Değiştir<input type="file" accept="image/*" hidden></label><button type="button" class="btn kucuk-btn tehlike-cizgi" data-kaldir>Kaldır</button></div></div>`
+      : `<label class="btn genis kesik">${yazi}<input type="file" accept="image/*" hidden></label>`;
+    kutu.querySelector('input[type=file]').addEventListener('change', async (e) => {
+      const d = e.target.files && e.target.files[0];
+      if (!d) return;
+      kutu.innerHTML = '<p class="kucuk">Fotoğraf hazırlanıyor…</p>';
+      try { foto = await depo.fotoYukle(await fotoKucult(d, depo.demo ? maks * 0.65 : maks, depo.demo ? 0.7 : 0.8)); }
+      catch (err) { bildir(err.message, true); }
+      ciz();
+    });
+    kutu.querySelector('[data-kaldir]')?.addEventListener('click', () => { foto = ''; ciz(); });
+  };
+  ciz();
+  return { get: () => foto };
+}
+
 function dersSayfa(id) {
   const yeni = !id;
   const d = yeni ? { id: yeniId(), ad: '', gunSaat: '', yas: '', ucret: '', aciklama: '', acik: true, sira: V.dersler.length } : { ...dersBul(id) };
@@ -232,17 +271,19 @@ function dersSayfa(id) {
       <div class="alan"><label for="d-yas">Kimler için</label><input id="d-yas" value="${esc(d.yas)}" maxlength="60" placeholder="ör. 7 - 12 yaş, başlangıç"></div>
       <div class="alan"><label for="d-ucret">Ücret (isteğe bağlı, boş kalırsa sayfada görünmez)</label><input id="d-ucret" value="${esc(d.ucret)}" maxlength="60" placeholder="ör. Aylık 2.000 TL"></div>
       <div class="alan"><label for="d-aciklama">Açıklama (isteğe bağlı)</label><textarea id="d-aciklama" rows="3" maxlength="300">${esc(d.aciklama)}</textarea></div>
+      <div class="alan"><label>Fotoğraf (isteğe bağlı)</label><div id="d-foto"></div></div>
       <label class="anahtar"><input type="checkbox" id="d-acik" ${d.acik ? 'checked' : ''}> Ön kayda açık (sayfada görünür)</label>
       <div class="uyarilar" id="d-uyari"></div>
       <div class="dugmeler"><button type="submit" class="btn ana">${yeni ? 'Dersi ekle' : 'Kaydet'}</button></div>
       ${yeni ? '' : `<button type="button" class="btn tehlike-cizgi genis" id="d-sil">Dersi sil</button>
       ${adet ? `<p class="kucuk">Bu derse ait ${adet} ön kayıt silinmez; listede ders adıyla kalır.</p>` : ''}`}
     </form>`);
+  const dFoto = fotoAlani($('#d-foto', dlg), d.foto, 'Fotoğraf ekle', 1200);
   $('#ders-form', dlg).addEventListener('submit', async (e) => {
     e.preventDefault();
     const ad = $('#d-ad', dlg).value.trim();
     if (!ad) { $('#d-uyari', dlg).innerHTML = '<div class="uyari-kutu hata">Ders adını yazın.</div>'; return; }
-    const kayit = { ...d, ad, gunSaat: $('#d-gun', dlg).value.trim(), yas: $('#d-yas', dlg).value.trim(), ucret: $('#d-ucret', dlg).value.trim(), aciklama: $('#d-aciklama', dlg).value.trim(), acik: $('#d-acik', dlg).checked };
+    const kayit = { ...d, ad, gunSaat: $('#d-gun', dlg).value.trim(), yas: $('#d-yas', dlg).value.trim(), ucret: $('#d-ucret', dlg).value.trim(), aciklama: $('#d-aciklama', dlg).value.trim(), foto: dFoto.get(), acik: $('#d-acik', dlg).checked };
     if (await yap(() => depo.kaydet('ders', kayit), yeni ? `${ad} eklendi` : `${ad} kaydedildi`)) {
       if (yeni) V.dersler.push(kayit); else V.dersler[V.dersler.findIndex((x) => x.id === id)] = kayit;
       dlg.close();
@@ -289,6 +330,7 @@ function ayarGorunum() {
       <h3>Tanıtım sayfasında görünenler</h3>
       ${alan('ad', 'Kurs adı', k.ad, 'maxlength="80"')}
       ${alan('altBaslik', 'Kısa tanıtım', k.altBaslik, 'maxlength="120"')}
+      <div class="alan"><label>Kapak fotoğrafı (sayfanın en üstünde)</label><div id="a-kapak"></div></div>
       <div class="alan"><label for="a-tanitim">Tanıtım yazısı (isteğe bağlı)</label><textarea id="a-tanitim" rows="3" maxlength="500">${esc(k.tanitim || '')}</textarea></div>
       ${alan('saat', 'Çalışma saatleri', k.saat, 'maxlength="100"')}
       ${alan('adres', 'Adres', k.adres, 'maxlength="150"')}
@@ -329,13 +371,14 @@ function ayarGorunum() {
     </form>
     <section class="kart"><button type="button" class="btn tehlike-cizgi" id="cikis">Bu cihazda çıkış yap</button></section>`}`;
 
+  const kapak = fotoAlani($('#a-kapak'), k.kapak, 'Kapak fotoğrafı ekle (isteğe bağlı)', 1600);
   $('#kurs-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = (id) => $('#a-' + id).value.trim();
     if (!v('ad')) { bildir('Kurs adını yazın.', true); return; }
     const yeni = {
       ...A,
-      kurs: { ad: v('ad'), altBaslik: v('altBaslik'), tanitim: v('tanitim'), saat: v('saat'), adres: v('adres'), telefon: v('telefon'), whatsapp: v('whatsapp'), instagram: v('instagram').replace(/^@/, '') },
+      kurs: { ad: v('ad'), kapak: kapak.get(), altBaslik: v('altBaslik'), tanitim: v('tanitim'), saat: v('saat'), adres: v('adres'), telefon: v('telefon'), whatsapp: v('whatsapp'), instagram: v('instagram').replace(/^@/, '') },
       sorumlu: { unvan: v('unvan'), adres: v('sAdres'), eposta: v('eposta') },
       sablon: v('sablon') || VARSAYILAN_SABLON
     };

@@ -17,25 +17,38 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .yukleniyor, .bos { text-align: center; color: var(--soluk); padding: 40px 12px; }
 .kucuk { font-size: 13px; color: var(--soluk); margin: 4px 0 14px; }
 
-#bas { background: var(--koyu); color: #fff; padding: 34px 18px 26px; padding-top: calc(34px + env(safe-area-inset-top)); }
-.bas-ic { max-width: 720px; margin: 0 auto; }
-#bas h1 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.01em; }
-.alt-baslik { margin: 8px 0 18px; opacity: .8; }
+#bas { background: var(--koyu) center / cover no-repeat; color: #fff; padding: 34px 20px 28px; padding-top: calc(34px + env(safe-area-inset-top)); }
+#bas.kapakli { min-height: 340px; display: flex; align-items: flex-end; }
+.bas-ic { max-width: 880px; margin: 0 auto; width: 100%; }
+#bas h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -.015em; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.alt-baslik { margin: 8px 0 20px; opacity: .9; font-size: 16px; }
+.bas-dugmeler { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.saydam { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 760px) { #bas.kapakli { min-height: 420px; } #bas h1 { font-size: 42px; } }
 
-#ana { max-width: 720px; margin: 0 auto; padding: 8px 14px 10px; }
-.tanitim { font-size: 16px; margin: 18px 4px 6px; }
-h2 { font-size: 21px; margin: 24px 4px 12px; }
-.dersler { display: grid; gap: 12px; }
+#ana { max-width: 880px; margin: 0 auto; padding: 8px 14px 10px; }
+.tanitim { font-size: 17px; line-height: 1.55; margin: 22px 4px 8px; color: #2a3342; }
+h2 { font-size: 23px; margin: 28px 4px 14px; letter-spacing: -.01em; }
+
+.adimlar { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+@media (min-width: 640px) { .adimlar { grid-template-columns: repeat(3, 1fr); } }
+.adimlar li { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(20,30,50,.05); }
+.adimlar b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eaf1fb; color: var(--ana); font-size: 14px; }
+
+.dersler { display: grid; gap: 14px; }
 @media (min-width: 640px) { .dersler { grid-template-columns: 1fr 1fr; } }
-.ders { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(20,30,50,.05), 0 6px 18px rgba(20,30,50,.05); display: flex; flex-direction: column; }
-.ders h3 { margin: 0 0 8px; font-size: 18px; }
-.ders dl { margin: 0; display: grid; gap: 4px; }
-.ders dl div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; font-size: 14px; }
-.ders dt { color: var(--soluk); }
-.ders dd { margin: 0; font-weight: 600; }
-.ders p { margin: 10px 0 0; font-size: 14px; color: #3d4656; }
+.ders { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(20,30,50,.05), 0 10px 26px rgba(20,30,50,.07); display: flex; flex-direction: column; }
+.ders-foto { aspect-ratio: 16 / 10; background: #e6ebf2; overflow: hidden; }
+.ders-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+.ders:hover .ders-foto img { transform: scale(1.04); }
+.ders-ic { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+.ders h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.01em; }
+.etiketler { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.etiketler li { display: inline-flex; align-items: center; gap: 6px; background: #f1f4f9; color: #2a3342; border-radius: 999px; padding: 5px 11px 5px 9px; font-size: 13px; font-weight: 600; }
+.etiketler svg { width: 15px; height: 15px; fill: none; stroke: var(--ana); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ders p { margin: 12px 0 0; font-size: 14.5px; color: #3d4656; }
 .ders .btn { margin-top: auto; }
-.ders p + .btn, .ders dl + .btn { margin-top: 14px; }
+.ders-ic > p + .btn, .ders-ic > ul + .btn { margin-top: 16px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 11px 18px; border-radius: 12px; font-weight: 650; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
 .btn.ana { background: var(--ana); color: #fff; width: 100%; font-size: 16px; }
@@ -44,7 +57,7 @@ h2 { font-size: 21px; margin: 24px 4px 12px; }
 .btn.cizgi { background: #fff; border-color: #c9d6e8; color: var(--ana); }
 .btn.wa { background: #1fa855; color: #fff; }
 
-.kart { background: #fff; border-radius: 18px; padding: 4px 16px 18px; margin-top: 26px; box-shadow: 0 1px 2px rgba(20,30,50,.05), 0 6px 18px rgba(20,30,50,.06); }
+.kart { background: #fff; border-radius: 18px; padding: 4px 18px 20px; margin: 30px auto 0; max-width: 620px; box-shadow: 0 1px 2px rgba(20,30,50,.05), 0 6px 18px rgba(20,30,50,.06); }
 .kart h2 { margin: 18px 0 4px; }
 #form { display: grid; gap: 14px; }
 .alan { display: grid; gap: 5px; border: 0; padding: 0; margin: 0; min-width: 0; }

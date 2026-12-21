@@ -7,27 +7,39 @@ let D; // açık dersler
 function ciz() {
   const k = A.kurs || {};
   document.title = (k.ad ? k.ad + ' · ' : '') + 'Ön Kayıt';
-  $('#bas').innerHTML = `
+  const bas = $('#bas');
+  bas.classList.toggle('kapakli', !!k.kapak);
+  bas.style.backgroundImage = k.kapak ? `linear-gradient(180deg, rgba(14,28,48,.25) 0%, rgba(14,28,48,.6) 50%, rgba(14,28,48,.92) 100%), url(${JSON.stringify(String(k.kapak))})` : '';
+  bas.innerHTML = `
     <div class="bas-ic">
       <h1>${esc(k.ad || 'Ön Kayıt')}</h1>
       ${k.altBaslik ? `<p class="alt-baslik">${esc(k.altBaslik)}</p>` : ''}
-      ${D.length ? '<a class="btn sari" href="#on-kayit">Ön kayıt bırak</a>' : ''}
+      ${D.length ? `<div class="bas-dugmeler"><a class="btn sari" href="#on-kayit">Ön kayıt bırak</a><a class="btn saydam" href="#dersler">Dersleri gör</a></div>` : ''}
     </div>`;
 
   $('#ana').innerHTML = `
     ${k.tanitim ? `<p class="tanitim">${esc(k.tanitim)}</p>` : ''}
-    <h2>Dersler</h2>
+    ${D.length ? `
+    <ol class="adimlar">
+      <li><b>1</b><span>Dersi seçip formu doldurun</span></li>
+      <li><b>2</b><span>Sizi arayıp seviye ve saati konuşalım</span></li>
+      <li><b>3</b><span>Kaydınızı birlikte tamamlayalım</span></li>
+    </ol>` : ''}
+    <h2 id="dersler">Dersler</h2>
     <div class="dersler">
       ${D.length ? D.map((d) => `
-        <article class="ders">
-          <h3>${esc(d.ad)}</h3>
-          <dl>
-            ${d.gunSaat ? `<div><dt>Gün ve saat</dt><dd>${esc(d.gunSaat)}</dd></div>` : ''}
-            ${d.yas ? `<div><dt>Kimler için</dt><dd>${esc(d.yas)}</dd></div>` : ''}
-            ${d.ucret ? `<div><dt>Ücret</dt><dd>${esc(d.ucret)}</dd></div>` : ''}
-          </dl>
-          ${d.aciklama ? `<p>${esc(d.aciklama)}</p>` : ''}
-          <button type="button" class="btn cizgi" data-ders="${esc(d.id)}">Bu derse ön kayıt</button>
+        <article class="ders${d.foto ? ' fotolu' : ''}">
+          ${d.foto ? `<div class="ders-foto"><img src="${esc(d.foto)}" alt="${esc(d.ad)}" loading="lazy"></div>` : ''}
+          <div class="ders-ic">
+            <h3>${esc(d.ad)}</h3>
+            <ul class="etiketler">
+              ${d.gunSaat ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(d.gunSaat)}</li>` : ''}
+              ${d.yas ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${esc(d.yas)}</li>` : ''}
+              ${d.ucret ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v14c4 0 7-2.5 7-6"/><path d="M6 10l8-3M6 14l8-3"/></svg>${esc(d.ucret)}</li>` : ''}
+            </ul>
+            ${d.aciklama ? `<p>${esc(d.aciklama)}</p>` : ''}
+            <button type="button" class="btn cizgi" data-ders="${esc(d.id)}">Bu derse ön kayıt</button>
+          </div>
         </article>`).join('') : '<p class="bos">Şu an ön kayda açık ders yok. Bilgi için bizi arayabilirsiniz.</p>'}
     </div>
     ${D.length ? `
@@ -62,6 +74,7 @@ function ciz() {
   $('#son').innerHTML = `
     ${k.adres ? `<p>${esc(k.adres)}</p>` : ''}
     ${k.saat ? `<p>${esc(k.saat)}</p>` : ''}
+    ${DEMO ? '<p class="kucuk">Demo fotoğrafları: Unsplash</p>' : ''}
     <p class="baglar">
       ${tel ? `<a href="tel:0${esc(tel)}">Ara</a>` : ''}
       ${k.whatsapp ? `<a href="https://wa.me/${esc(telWa(k.whatsapp))}" rel="noopener">WhatsApp</a>` : ''}

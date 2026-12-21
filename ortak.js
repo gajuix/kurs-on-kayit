@@ -3,7 +3,7 @@
 // Canlı: config.js içinde window.KURS_API = 'api.php' olur.
 
 export const DEMO = !window.KURS_API;
-const DEMO_ANAHTAR = 'kurs-basvuru-demo-v1';
+const DEMO_ANAHTAR = 'kurs-basvuru-demo-v2';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -23,13 +23,16 @@ export function bosAyarlar() {
   };
 }
 
+// Demo fotoğrafları Unsplash'ten (Unsplash Lisansı, ücretsiz kullanım). Canlı sürümde kurs kendi fotoğrafını yükler.
+const us = (id, w = 800, h = 500) => `https://images.unsplash.com/${id}?w=${w}&h=${h}&fit=crop&auto=format&q=70`;
+
 function ornekVeri() {
   const d = (ad, gunSaat, yas, aciklama, ek = {}) => ({ id: yeniId(), ad, gunSaat, yas, aciklama, ucret: '', acik: true, ...ek });
   const dersler = [
-    d('Gitar', 'Salı ve Perşembe 18:00 - 19:00', '10 yaş ve üstü', 'Başlangıç grubu, en fazla 6 kişi. Gitar yoksa ilk ay kursun gitarıyla çalışılır.'),
-    d('Piyano', 'Hafta içi, öğrenciye göre saat', '7 yaş ve üstü', 'Birebir ders, haftada bir gün 45 dakika.'),
-    d('Resim', 'Cumartesi 10:00 - 12:00', '7 - 12 yaş', 'Karakalem, suluboya ve akrilik. Malzeme kurstan.'),
-    d('Bale', 'Çarşamba ve Cumartesi 14:00 - 15:00', '5 - 9 yaş', 'Temel bale, esneklik ve ritim.'),
+    d('Gitar', 'Salı ve Perşembe 18:00 - 19:00', '10 yaş ve üstü', 'Başlangıç grubu, en fazla 6 kişi. Gitar yoksa ilk ay kursun gitarıyla çalışılır.', { foto: us('photo-1758524944402-1903b38f848f') }),
+    d('Piyano', 'Hafta içi, öğrenciye göre saat', '7 yaş ve üstü', 'Birebir ders, haftada bir gün 45 dakika.', { foto: us('photo-1519076976365-9c64dbd98317') }),
+    d('Resim', 'Cumartesi 10:00 - 12:00', '7 - 12 yaş', 'Karakalem, suluboya ve akrilik. Malzeme kurstan.', { foto: us('photo-1771765754567-e7b5bbf6a3b3') }),
+    d('Bale', 'Çarşamba ve Cumartesi 14:00 - 15:00', '5 - 9 yaş', 'Temel bale, esneklik ve ritim.', { foto: us('photo-1685339009948-d807094b1457') }),
     d('Keman', 'Pazartesi 17:00 - 18:00', '8 yaş ve üstü', 'Birebir ders.', { acik: false })
   ];
   const onAd = ['Zeynep', 'Mehmet', 'Elif', 'Can', 'Ayşe', 'Burak', 'Selin', 'Emre', 'Deniz', 'Ece', 'Murat', 'Gizem'];
@@ -65,6 +68,7 @@ function ornekVeri() {
     ayarlar: {
       kurs: {
         ad: 'Örnek Müzik ve Sanat Kursu',
+        kapak: us('photo-1758336717046-c475fc6f45ce', 1600, 900),
         altBaslik: 'Çocuklar ve yetişkinler için müzik, resim ve bale',
         tanitim: 'Küçük gruplar ve birebir derslerle çalışıyoruz. Ön kayıt bırakın, sizi arayıp seviye ve saat için konuşalım.',
         adres: 'Örnek Mah. Örnek Sok. No: 1',
@@ -145,6 +149,7 @@ export class YerelDepo {
   async sil(tur, id) { const v = demoOku(); v[TUR_ALAN[tur]] = v[TUR_ALAN[tur]].filter((x) => x.id !== id); demoYaz(v); }
   async sirala(idler) { const v = demoOku(); v.dersler.sort((a, b) => idler.indexOf(a.id) - idler.indexOf(b.id)); v.dersler.forEach((d, i) => { d.sira = i; }); demoYaz(v); }
   async degistiMi() { return false; }
+  async fotoYukle(dataUrl) { return dataUrl; }
   async sifirla() { localStorage.removeItem(DEMO_ANAHTAR); }
 }
 
@@ -189,4 +194,5 @@ export class ApiDepo {
   async sil(tur, id) { const j = await this.istek('sil', { tur, id }); this.surum = j.surum; }
   async sirala(idler) { const j = await this.istek('sirala', { idler }); this.surum = j.surum; }
   async degistiMi() { const j = await this.istek('surum'); return j.surum !== this.surum; }
+  async fotoYukle(dataUrl) { const j = await this.istek('foto', { veri: dataUrl }); return j.yol; }
 }
