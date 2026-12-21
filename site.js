@@ -4,6 +4,9 @@ const $ = (s, r = document) => r.querySelector(s);
 let A; // ayarlar
 let D; // açık dersler
 
+// Her ders kartına sırayla bir vurgu rengi (turuncu, mavi, yeşil, pembe, mor).
+const RENKLER = ['#e8692c', '#2f74c0', '#2e9465', '#d24b7f', '#7656c4'];
+
 function ciz() {
   const k = A.kurs || {};
   document.title = (k.ad ? k.ad + ' · ' : '') + 'Ön Kayıt';
@@ -12,7 +15,9 @@ function ciz() {
   bas.style.backgroundImage = k.kapak ? `linear-gradient(180deg, rgba(14,28,48,.25) 0%, rgba(14,28,48,.6) 50%, rgba(14,28,48,.92) 100%), url(${JSON.stringify(String(k.kapak))})` : '';
   bas.innerHTML = `
     <div class="bas-ic">
+      <p class="ust-yazi"><span></span>Ön kayıt</p>
       <h1>${esc(k.ad || 'Ön Kayıt')}</h1>
+      <svg class="cizik" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c38-6 80-8 120-5 30 2 60 3 94-1"/></svg>
       ${k.altBaslik ? `<p class="alt-baslik">${esc(k.altBaslik)}</p>` : ''}
       ${D.length ? `<div class="bas-dugmeler"><a class="btn sari" href="#on-kayit">Ön kayıt bırak</a><a class="btn saydam" href="#dersler">Dersleri gör</a></div>` : ''}
     </div>`;
@@ -27,9 +32,9 @@ function ciz() {
     </ol>` : ''}
     <h2 id="dersler">Dersler</h2>
     <div class="dersler">
-      ${D.length ? D.map((d) => `
-        <article class="ders${d.foto ? ' fotolu' : ''}">
-          ${d.foto ? `<div class="ders-foto"><img src="${esc(d.foto)}" alt="${esc(d.ad)}" loading="lazy"></div>` : ''}
+      ${D.length ? D.map((d, n) => `
+        <article class="ders${d.foto ? ' fotolu' : ''}" style="--renk:${RENKLER[n % RENKLER.length]}">
+          ${d.foto ? `<div class="ders-foto"><img src="${esc(d.foto)}" alt="${esc(d.ad)}" loading="lazy"><span class="ders-no">${String(n + 1).padStart(2, '0')}</span></div>` : ''}
           <div class="ders-ic">
             <h3>${esc(d.ad)}</h3>
             <ul class="etiketler">
