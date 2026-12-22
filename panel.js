@@ -108,10 +108,11 @@ function listeCiz() {
     .sort((a, b) => b.tarih.localeCompare(a.tarih));
   $('#liste').innerHTML = liste.length ? liste.map((b) => `
     <li><button type="button" class="b-satir ${b.durum === 'yeni' ? 'yeni' : ''}" data-b="${esc(b.id)}">
-      <b>${esc(b.ad)}</b><span class="zaman">${esc(zaman(b.tarih))}</span>
-      <small>${esc(dersAdi(b))}${b.kimIcin === 'cocugum' ? ` · ${esc(b.ogrenciAd)}${b.yas ? ', ' + esc(b.yas) + ' yaş' : ''}` : ''}${b.panelNot ? ' · ' + esc(b.panelNot) : ''}</small>
+      <b>${esc(b.ad)}</b>
+      <small>${esc(dersAdi(b))}${b.kimIcin === 'cocugum' ? ` · ${esc(b.ogrenciAd)}${b.yas ? ', ' + esc(b.yas) + ' yaş' : ''}` : ''}</small>
+      <small>${esc(zaman(b.tarih))}${b.panelNot ? ' · ' + esc(b.panelNot) : ''}</small>
       ${filtre === 'tumu' ? `<span class="rozet d-${esc(b.durum)}">${esc(DURUMLAR[b.durum] || b.durum)}</span>` : ''}
-    </button></li>`).join('')
+    </button><a class="b-ara" href="tel:0${esc(telRakam(b.tel))}" aria-label="${esc(b.ad)} kişisini ara">Ara</a></li>`).join('')
     : `<li class="bos">${q ? 'Aramaya uyan ön kayıt yok.' : filtre === 'yeni' ? 'Yeni ön kayıt yok.' : 'Bu listede kimse yok.'}</li>`;
   $$('#liste [data-b]').forEach((b) => b.addEventListener('click', () => basvuruSayfa(b.dataset.b)));
 }
@@ -141,7 +142,7 @@ function basvuruSayfa(id) {
       ${b.not ? `<div class="bilgi-satir"><span>Notu</span><span>${esc(b.not)}</span></div>` : ''}
     </div>
     <div class="iletisim">
-      <a class="btn" href="tel:0${esc(tel)}">Ara</a>
+      <a class="btn ana" href="tel:0${esc(tel)}">Ara</a>
       <button type="button" class="btn wa" id="wa">WhatsApp yaz</button>
     </div>
     <h3>Durum</h3>
@@ -196,7 +197,7 @@ function dersGorunum() {
     <section class="kart kat-kart">
       ${V.dersler.length ? V.dersler.map((d, i) => `
         <div class="ders-satir" data-d="${esc(d.id)}">
-          <button type="button" class="u-ad" data-duzenle><span><b>${esc(d.ad)}</b>
+          <button type="button" class="u-ad" data-duzenle>${d.foto ? `<img src="${esc(d.foto)}" alt="" loading="lazy">` : ''}<span><b>${esc(d.ad)}</b>
             <small>${d.acik ? '' : '<span class="kapali-not">Ön kayda kapalı · </span>'}${esc(d.gunSaat || '')}</small>
             <small class="sayilar">${say(d.id)} ön kayıt · ${say(d.id, 'kayit')} kayıt oldu · ${say(d.id, 'yeni')} yeni</small></span></button>
           <button type="button" class="ikon" data-tasi="-1" aria-label="Yukarı taşı" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -329,6 +330,7 @@ function ayarGorunum() {
     <form class="kart ayar-form" id="kurs-form" novalidate>
       <h3>Tanıtım sayfasında görünenler</h3>
       ${alan('ad', 'Kurs adı', k.ad, 'maxlength="80"')}
+      ${alan('baslik', 'Sayfanın büyük başlığı (boş kalırsa kurs adı yazar)', k.baslik, 'maxlength="60" placeholder="ör. Çalmayı burada öğrenin"')}
       ${alan('altBaslik', 'Kısa tanıtım', k.altBaslik, 'maxlength="120"')}
       <div class="alan"><label>Kapak fotoğrafı (sayfanın en üstünde)</label><div id="a-kapak"></div></div>
       <div class="alan"><label for="a-tanitim">Tanıtım yazısı (isteğe bağlı)</label><textarea id="a-tanitim" rows="3" maxlength="500">${esc(k.tanitim || '')}</textarea></div>
@@ -378,7 +380,7 @@ function ayarGorunum() {
     if (!v('ad')) { bildir('Kurs adını yazın.', true); return; }
     const yeni = {
       ...A,
-      kurs: { ad: v('ad'), kapak: kapak.get(), altBaslik: v('altBaslik'), tanitim: v('tanitim'), saat: v('saat'), adres: v('adres'), telefon: v('telefon'), whatsapp: v('whatsapp'), instagram: v('instagram').replace(/^@/, '') },
+      kurs: { ad: v('ad'), kapak: kapak.get(), baslik: v('baslik'), altBaslik: v('altBaslik'), tanitim: v('tanitim'), saat: v('saat'), adres: v('adres'), telefon: v('telefon'), whatsapp: v('whatsapp'), instagram: v('instagram').replace(/^@/, '') },
       sorumlu: { unvan: v('unvan'), adres: v('sAdres'), eposta: v('eposta') },
       sablon: v('sablon') || VARSAYILAN_SABLON
     };

@@ -4,53 +4,38 @@ const $ = (s, r = document) => r.querySelector(s);
 let A; // ayarlar
 let D; // açık dersler
 
-// Her ders kartına sırayla bir vurgu rengi (turuncu, mavi, yeşil, pembe, mor).
-const RENKLER = ['#e8692c', '#2f74c0', '#2e9465', '#d24b7f', '#7656c4'];
-
 function ciz() {
   const k = A.kurs || {};
   document.title = (k.ad ? k.ad + ' · ' : '') + 'Ön Kayıt';
   const bas = $('#bas');
   bas.classList.toggle('kapakli', !!k.kapak);
-  bas.style.backgroundImage = k.kapak ? `linear-gradient(180deg, rgba(14,28,48,.25) 0%, rgba(14,28,48,.6) 50%, rgba(14,28,48,.92) 100%), url(${JSON.stringify(String(k.kapak))})` : '';
   bas.innerHTML = `
+    ${k.kapak ? `<img class="kapak" src="${esc(k.kapak)}" alt="">` : ''}
+    <div class="bas-ust"><span>${k.baslik ? esc(k.ad) : ''}</span>${D.length ? '<a href="#dersler">Dersler</a>' : ''}</div>
     <div class="bas-ic">
-      <p class="ust-yazi"><span></span>Ön kayıt</p>
-      <h1>${esc(k.ad || 'Ön Kayıt')}</h1>
-      <svg class="cizik" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c38-6 80-8 120-5 30 2 60 3 94-1"/></svg>
-      ${k.altBaslik ? `<p class="alt-baslik">${esc(k.altBaslik)}</p>` : ''}
-      ${D.length ? `<div class="bas-dugmeler"><a class="btn sari" href="#on-kayit">Ön kayıt bırak</a><a class="btn saydam" href="#dersler">Dersleri gör</a></div>` : ''}
+      <h1>${esc(k.baslik || k.ad || 'Ön Kayıt')}</h1>
+      ${k.altBaslik ? `<p>${esc(k.altBaslik)}</p>` : ''}
+      ${D.length ? '<a class="btn ana" href="#on-kayit">Ön kayıt bırakın</a>' : ''}
     </div>`;
 
   $('#ana').innerHTML = `
+    <div id="dersler" class="dersler">
+      ${D.length ? D.map((d) => `
+        <button type="button" class="ders${d.foto ? '' : ' fotosuz'}" data-ders="${esc(d.id)}">
+          ${d.foto ? `<img src="${esc(d.foto)}" alt="" loading="lazy">` : ''}
+          <span><span class="ders-ad">${esc(d.ad)}</span>
+            ${d.gunSaat ? `<span class="ders-bilgi">${esc(d.gunSaat)}</span>` : ''}
+            ${d.yas || d.ucret ? `<span class="ders-bilgi">${[d.yas, d.ucret].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</span>
+          <span class="ders-sec">Kayıt</span>
+          ${d.aciklama ? `<span class="ders-not">${esc(d.aciklama)}</span>` : ''}
+        </button>`).join('') : '<p class="bos">Şu an ön kayda açık ders yok. Bilgi için bizi arayabilirsiniz.</p>'}
+    </div>
+    <div class="sag">
     ${k.tanitim ? `<p class="tanitim">${esc(k.tanitim)}</p>` : ''}
     ${D.length ? `
-    <ol class="adimlar">
-      <li><b>1</b><span>Dersi seçip formu doldurun</span></li>
-      <li><b>2</b><span>Sizi arayıp seviye ve saati konuşalım</span></li>
-      <li><b>3</b><span>Kaydınızı birlikte tamamlayalım</span></li>
-    </ol>` : ''}
-    <h2 id="dersler">Dersler</h2>
-    <div class="dersler">
-      ${D.length ? D.map((d, n) => `
-        <article class="ders${d.foto ? ' fotolu' : ''}" style="--renk:${RENKLER[n % RENKLER.length]}">
-          ${d.foto ? `<div class="ders-foto"><img src="${esc(d.foto)}" alt="${esc(d.ad)}" loading="lazy"><span class="ders-no">${String(n + 1).padStart(2, '0')}</span></div>` : ''}
-          <div class="ders-ic">
-            <h3>${esc(d.ad)}</h3>
-            <ul class="etiketler">
-              ${d.gunSaat ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(d.gunSaat)}</li>` : ''}
-              ${d.yas ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${esc(d.yas)}</li>` : ''}
-              ${d.ucret ? `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v14c4 0 7-2.5 7-6"/><path d="M6 10l8-3M6 14l8-3"/></svg>${esc(d.ucret)}</li>` : ''}
-            </ul>
-            ${d.aciklama ? `<p>${esc(d.aciklama)}</p>` : ''}
-            <button type="button" class="btn cizgi" data-ders="${esc(d.id)}">Bu derse ön kayıt</button>
-          </div>
-        </article>`).join('') : '<p class="bos">Şu an ön kayda açık ders yok. Bilgi için bizi arayabilirsiniz.</p>'}
-    </div>
-    ${D.length ? `
-    <section id="on-kayit" class="kart">
+    <section id="on-kayit">
       <h2>Ön kayıt</h2>
-      <p class="kucuk">Formu doldurun, sizi arayıp seviye ve saat için konuşalım.</p>
+      <p class="kucuk">Formu doldurun, sizi arayalım.</p>
       <form id="form" novalidate>
         <div class="alan"><label for="f-ders">Ders</label>
           <select id="f-ders" required><option value="">Seçin</option>${D.map((d) => `<option value="${esc(d.id)}">${esc(d.ad)}${d.yas ? ' (' + esc(d.yas) + ')' : ''}</option>`).join('')}</select>
@@ -71,20 +56,22 @@ function ciz() {
         <div class="gizli-alan" aria-hidden="true"><label>Web sitesi <input id="f-web" tabindex="-1" autocomplete="off"></label></div>
         <div id="hata" class="hata" role="alert" hidden></div>
         <button type="submit" class="btn ana">Ön kaydı gönder</button>
-        <p class="kucuk aydinlatma-not">Bilgileriniz yalnızca ön kaydınızla ilgili sizinle iletişim kurmak için kullanılır. <button type="button" class="baglanti" id="aydinlatma-ac">Aydınlatma metni</button></p>
+        <p class="kucuk">Bilgileriniz yalnızca ön kaydınızla ilgili sizinle iletişim kurmak için kullanılır. <button type="button" class="baglanti" id="aydinlatma-ac">Aydınlatma metni</button></p>
       </form>
-    </section>` : ''}`;
+    </section>` : ''}
+    </div>`;
 
   const tel = k.telefon ? telRakam(k.telefon) : '';
   $('#son').innerHTML = `
+    ${k.adres || k.saat ? '<h2>Yer ve saat</h2>' : ''}
     ${k.adres ? `<p>${esc(k.adres)}</p>` : ''}
     ${k.saat ? `<p>${esc(k.saat)}</p>` : ''}
-    ${DEMO ? '<p class="kucuk">Demo fotoğrafları: Unsplash</p>' : ''}
     <p class="baglar">
       ${tel ? `<a href="tel:0${esc(tel)}">Ara</a>` : ''}
       ${k.whatsapp ? `<a href="https://wa.me/${esc(telWa(k.whatsapp))}" rel="noopener">WhatsApp</a>` : ''}
       ${k.instagram ? `<a href="https://instagram.com/${esc(String(k.instagram).replace(/^@/, ''))}" rel="noopener">Instagram</a>` : ''}
-    </p>`;
+    </p>
+    ${DEMO ? '<p class="kucuk">Demo fotoğrafları: Unsplash</p>' : ''}`;
 
   olaylar();
 }
@@ -167,12 +154,11 @@ function basarili(b) {
   const mesaj = `Merhaba, ${b.ad} adıyla ${ders ? ders.ad : ''} için ön kayıt bıraktım.`;
   $('#on-kayit').innerHTML = `
     <div class="tamam">
-      <div class="tik" aria-hidden="true">✓</div>
       <h2>Ön kaydınız alındı</h2>
       <p>${esc(ders ? ders.ad : 'Ders')} için ön kaydınızı aldık. Sizi arayacağız.</p>
       <p class="kucuk">Bıraktığınız numara: ${esc(b.tel)}</p>
-      ${k.whatsapp ? `<a class="btn wa" href="https://wa.me/${esc(telWa(k.whatsapp))}?text=${encodeURIComponent(mesaj)}" rel="noopener">WhatsApp'tan da haber verin</a>` : ''}
-      ${DEMO ? '<a class="btn cizgi" href="panel.html">Demoda: panelde görün</a>' : ''}
+      ${k.whatsapp ? `<a class="btn ana" href="https://wa.me/${esc(telWa(k.whatsapp))}?text=${encodeURIComponent(mesaj)}" rel="noopener">WhatsApp'tan da haber verin</a>` : ''}
+      ${DEMO ? '<a class="btn" href="panel.html">Demoda: panelde görün</a>' : ''}
     </div>`;
   $('#on-kayit').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

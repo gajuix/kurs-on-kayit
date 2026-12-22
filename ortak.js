@@ -3,7 +3,7 @@
 // Canlı: config.js içinde window.KURS_API = 'api.php' olur.
 
 export const DEMO = !window.KURS_API;
-const DEMO_ANAHTAR = 'kurs-basvuru-demo-v2';
+const DEMO_ANAHTAR = 'kurs-basvuru-demo-v3';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -17,7 +17,7 @@ export const VARSAYILAN_SABLON = 'Merhaba {ad}, {kurs} için {ders} ön kaydın�
 
 export function bosAyarlar() {
   return {
-    kurs: { ad: '', altBaslik: '', tanitim: '', adres: '', telefon: '', whatsapp: '', instagram: '', saat: '' },
+    kurs: { ad: '', baslik: '', altBaslik: '', tanitim: '', adres: '', telefon: '', whatsapp: '', instagram: '', saat: '' },
     sorumlu: { unvan: '', adres: '', eposta: '' },
     sablon: VARSAYILAN_SABLON
   };
@@ -68,9 +68,10 @@ function ornekVeri() {
     ayarlar: {
       kurs: {
         ad: 'Örnek Müzik ve Sanat Kursu',
-        kapak: us('photo-1758336717046-c475fc6f45ce', 1600, 900),
-        altBaslik: 'Çocuklar ve yetişkinler için müzik, resim ve bale',
-        tanitim: 'Küçük gruplar ve birebir derslerle çalışıyoruz. Ön kayıt bırakın, sizi arayıp seviye ve saat için konuşalım.',
+        kapak: us('photo-1519076976365-9c64dbd98317', 1400, 1200),
+        baslik: 'Çalmayı burada öğrenin',
+        altBaslik: 'Birebir ve en fazla 6 kişilik dersler. Çocuklar ve yetişkinler için müzik, resim ve bale.',
+        tanitim: 'Daha önce hiç çalmamış olanlarla da başlıyoruz. Seviyeyi ve saati telefonda birlikte konuşuruz.',
         adres: 'Örnek Mah. Örnek Sok. No: 1',
         telefon: '',
         whatsapp: '',
