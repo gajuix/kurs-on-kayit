@@ -71,7 +71,12 @@ function ciz() {
       ${k.whatsapp ? `<a href="https://wa.me/${esc(telWa(k.whatsapp))}" rel="noopener">WhatsApp</a>` : ''}
       ${k.instagram ? `<a href="https://instagram.com/${esc(String(k.instagram).replace(/^@/, ''))}" rel="noopener">Instagram</a>` : ''}
     </p>
-    ${DEMO ? '<p class="kucuk">Demo fotoğrafları: Unsplash</p>' : ''}`;
+    ${DEMO ? '<p class="kucuk">Demo fotoğrafları: Unsplash</p>' : ''}
+    <button type="button" class="tema-dugme"></button>`;
+  const td = $('.tema-dugme');
+  const tdYaz = () => { td.textContent = TEMA.koyu ? 'Açık görünüme geç' : 'Koyu görünüme geç'; };
+  td.addEventListener('click', () => { TEMA.sec(TEMA.koyu ? 'acik' : 'koyu'); tdYaz(); });
+  tdYaz();
 
   olaylar();
 }

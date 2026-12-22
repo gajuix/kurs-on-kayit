@@ -355,6 +355,11 @@ function ayarGorunum() {
       <div class="dugmeler iki-d"><button type="button" class="btn" id="adres-kopyala">Kopyala</button><a class="btn" href="index.html">Sayfayı aç</a></div>
     </section>
     <section class="kart">
+      <h3>Görünüm</h3>
+      <div class="durum-sec gorunum">${[['oto', 'Otomatik'], ['acik', 'Açık'], ['koyu', 'Koyu']].map(([v, ad]) => `<button type="button" data-tema-sec="${v}" class="${TEMA.secim === v ? 'secili' : ''}" aria-pressed="${TEMA.secim === v}">${ad}</button>`).join('')}</div>
+      <p class="kucuk">Otomatik, telefonun kendi ayarına uyar. Seçim yalnız bu cihazda geçerlidir.</p>
+    </section>
+    <section class="kart">
       <h3>Liste</h3>
       <p class="kucuk">Bütün ön kayıtları Excel'de açılan bir dosya olarak indirin.</p>
       <button type="button" class="btn" id="csv">Excel dosyası indir</button>
@@ -390,6 +395,10 @@ function ayarGorunum() {
     try { await navigator.clipboard.writeText(sayfaAdres); bildir('Adres kopyalandı'); }
     catch { $('#sayfa-adres').select(); bildir('Adresi seçtim, kopyalayabilirsiniz'); }
   });
+  $$('[data-tema-sec]').forEach((b) => b.addEventListener('click', () => {
+    TEMA.sec(b.dataset.temaSec);
+    $$('[data-tema-sec]').forEach((x) => { x.classList.toggle('secili', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  }));
   $('#csv').addEventListener('click', csvIndir);
   const sf = $('#sifirla');
   sf?.addEventListener('click', async () => {
